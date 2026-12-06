@@ -1,0 +1,8 @@
+# Path-level secret-scan exclusions (fnmatch patterns, relative to repo root).
+# Use this for files that legitimately contain secret-shaped strings on
+# purpose — test fixtures being the main case — where the inline
+# "# pragma: allowlist secret" marker doesn't work (e.g. the string spans
+# a multi-line literal).
+
+# Contains fake tokens as test fixtures for the secret scanner itself.
+tests/test_secret_scan.py

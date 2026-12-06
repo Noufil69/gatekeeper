@@ -1,0 +1,64 @@
+name: Security Gate (reusable)
+
+# This is the part of the project meant to be reused: any other repo can
+# call this workflow instead of copy-pasting the scanner into every repo.
+# It checks out the CALLING repo (the default checkout target for a
+# reusable workflow) plus this tool's own code into a side folder, then
+# runs the scanner against the caller's code.
+#
+# To use it from another repo, drop this in that repo's
+# .github/workflows/security-gate.yml:
+#
+#   name: Security Gate
+#   on: [push, pull_request]
+#   jobs:
+#     scan:
+#       uses: Noufil69/gatekeeper/.github/workflows/security-gate-reusable.yml@main
+#       with:
+#         target-dir: .
+#         severity-threshold: high
+
+on:
+  workflow_call:
+    inputs:
+      target-dir:
+        description: "Directory (relative to the caller repo root) to scan"
+        type: string
+        default: "."
+      severity-threshold:
+        description: "Minimum dependency-vulnerability severity that fails the gate"
+        type: string
+        default: "high"
+      gatekeeper-ref:
+        description: "Branch/tag of this tool to pull the scanner from"
+        type: string
+        default: "main"
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout calling repo
+        uses: actions/checkout@v4
+
+      - name: Checkout Gatekeeper scanner
+        uses: actions/checkout@v4
+        with:
+          repository: Noufil69/gatekeeper
+          ref: ${{ inputs.gatekeeper-ref }}
+          path: .gatekeeper-tool
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install scanner dependencies
+        run: pip install -r .gatekeeper-tool/requirements.txt
+
+      - name: Run security gate
+        env:
+          PYTHONPATH: .gatekeeper-tool
+        run: >
+          python -m scanner.run
+          --target-dir "${{ inputs.target-dir }}"
+          --severity-threshold "${{ inputs.severity-threshold }}"

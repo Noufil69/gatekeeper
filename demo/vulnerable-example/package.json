@@ -1,0 +1,9 @@
+{
+  "name": "gatekeeper-demo-vulnerable-example",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Deliberately uses an old, known-vulnerable lodash version to demo the dependency scanner. Never actually run this.",
+  "dependencies": {
+    "lodash": "4.17.4"
+  }
+}

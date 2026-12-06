@@ -1,0 +1,27 @@
+name: Security Gate
+
+# Runs on every push and PR: install the scanner, run it against this repo,
+# and fail the job (blocking the merge) if it finds a leaked secret or a
+# dependency vulnerability at or above the severity threshold.
+on:
+  push:
+  pull_request:
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install scanner dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run unit tests
+        run: pytest tests/ -v
+
+      - name: Run security gate
+        run: python -m scanner.run --target-dir . --severity-threshold high

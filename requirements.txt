@@ -1,0 +1,6 @@
+# The scanner itself only uses the Python standard library (re, os,
+# subprocess, json, argparse). pip-audit is the one real dependency: it's
+# the tool that actually queries the OSV vulnerability database for
+# Python dependency scanning.
+pip-audit>=2.7.0
+pytest>=8.0.0
